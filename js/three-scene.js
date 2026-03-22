@@ -76,14 +76,7 @@ vec2 dir = uMouse - vUv;
   float shading = gD * 8.;
   vec3 colour = vec3(r, g, b);
   colour.rgb += shading;
-  bool underWave = abs(gD) > 0.001;
-
-  if (abs(gD) > 0.0) {
-    gl_FragColor = vec4(colour, 1.0);
-  } else {
-   gl_FragColor = vec4(colour, 0.0);
-  }
-    
+   gl_FragColor = vec4(colour, 1.0);
     }
   `;
 
