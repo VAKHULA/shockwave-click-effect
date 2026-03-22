@@ -291,18 +291,33 @@ footer {
     }
 
     &.active {
-        right: 20px; 
+        right: 20px;
     }
 }
 
 
-#canvas {
+// #canvas {
+//     position: absolute;
+//     top: -1px;
+//     bottom: 0;
+//     left: 0;
+//     right: 0;
+//     opacity: 0.3;
+//     pointer-events: none;
+//     user-select: none;
+// }
+
+body {
+    position: relative;
+}
+
+#canvas-wrapper {
     position: absolute;
-    top: -1px;
+    top: 0;
     bottom: 0;
     left: 0;
     right: 0;
-    opacity: 0.3;
     pointer-events: none;
     user-select: none;
+    overflow: hidden;
 }

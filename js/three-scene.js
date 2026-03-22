@@ -1,8 +1,8 @@
 import * as THREE from "three";
 
-setTimeout(() => {
+setTimeout(async () => {
   const W = window.innerWidth;
-  const H = document.body.offsetHeight + 76;
+  const H = document.body.offsetHeight;
   // 5311px 5235px
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -21,7 +21,7 @@ setTimeout(() => {
   canvas.style.pointerEvents = "none";
   canvas.style.zIndex = "9999";
   canvas.style.opacity = "1";
-  document.body.appendChild(canvas);
+  document.getElementById("canvas-wrapper").appendChild(canvas);
 
   const vertexShader = `
     varying vec2 vUv;
@@ -111,16 +111,17 @@ vec2 dir = uMouse - vUv;
     renderer.render(scene, camera);
   }
 
-  html2canvas(document.querySelector("body"), {
+  const pageCanvas = await html2canvas(document.querySelector("body"), {
     useCORS: true,
     scale: window.devicePixelRatio,
-  }).then((pageCanvas) => {
-    texture.image = pageCanvas;
-    texture.needsUpdate = true;
-    animate();
   });
+  texture.image = pageCanvas;
+  texture.needsUpdate = true;
+
+  animate();
 
   window.addEventListener("click", (e) => {
+    console.log(window.innerWidth);
     material.uniforms.uMouse.value.set(
       e.clientX / window.innerWidth,
       1.0 - (e.clientY + window.scrollY) / H,
