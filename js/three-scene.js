@@ -1,15 +1,19 @@
 import * as THREE from "three";
 
 setTimeout(async () => {
+  const pageCanvas = await html2canvas(document.querySelector("body"), {
+    useCORS: true,
+    scale: 1,
+  });
   const W = window.innerWidth;
   const H = document.body.offsetHeight;
-  // 5311px 5235px
+
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
 
   renderer.setSize(W, H);
-  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setPixelRatio(1);
 
   const canvas = renderer.domElement;
   canvas.style.display = "block";
@@ -24,20 +28,17 @@ setTimeout(async () => {
   document.getElementById("canvas-wrapper").appendChild(canvas);
 
   const vertexShader = `
-    varying vec2 vUv;
-
     void main() {
-      vUv = uv;
       gl_Position = vec4(position.xy, 0.0, 1.0);
     }
   `;
 
   const fragmentShader = `
-    varying vec2 vUv;
     uniform sampler2D uTexture;
     uniform float uTime;
     uniform float uAspect;
     uniform vec2 uMouse;
+    uniform vec2 uResolution;
 
     const float maxRadius = 0.05;
 
@@ -58,6 +59,7 @@ setTimeout(async () => {
     }
 
     void main() {
+  vec2 vUv = gl_FragCoord.xy / uResolution;
 
 vec2 dir = uMouse - vUv;
   float tOffset = 0.05 * sin(uTime * 3.14);
@@ -72,15 +74,16 @@ vec2 dir = uMouse - vUv;
   float b = texture(uTexture, vUv + dir * bD).b;
   
   float shading = gD * 8.;
-  vec3 originalColour = texture(uTexture, vUv).rgb;
   vec3 colour = vec3(r, g, b);
   colour.rgb += shading;
+  bool underWave = abs(gD) > 0.001;
 
-  if (colour.x == originalColour.x) {
-    gl_FragColor = vec4(originalColour, 0.0);
-  } else {
+  if (abs(gD) > 0.0) {
     gl_FragColor = vec4(colour, 1.0);
+  } else {
+   gl_FragColor = vec4(colour, 0.0);
   }
+    
     }
   `;
 
@@ -96,6 +99,7 @@ vec2 dir = uMouse - vUv;
       uTime: { value: 0 },
       uAspect: { value: W / H },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+      uResolution: { value: new THREE.Vector2(W, H) },
     },
   });
 
@@ -111,29 +115,38 @@ vec2 dir = uMouse - vUv;
     renderer.render(scene, camera);
   }
 
-  const pageCanvas = await html2canvas(document.querySelector("body"), {
-    useCORS: true,
-    scale: window.devicePixelRatio,
-  });
+  const captureW = pageCanvas.width;
+  const captureH = pageCanvas.height;
+
+  renderer.setSize(captureW, captureH);
+  canvas.style.width = `${captureW}px`;
+  canvas.style.height = `${captureH}px`;
+
+  material.uniforms.uAspect.value = captureW / captureH;
+  material.uniforms.uResolution.value.set(pageCanvas.width, pageCanvas.height);
+
   texture.image = pageCanvas;
   texture.needsUpdate = true;
 
   animate();
 
   window.addEventListener("click", (e) => {
-    console.log(window.innerWidth);
+    console.log(captureH, canvas.height / 2, canvas.style.height);
+
     material.uniforms.uMouse.value.set(
-      e.clientX / window.innerWidth,
-      1.0 - (e.clientY + window.scrollY) / H,
+      e.clientX / canvas.offsetWidth,
+      1.0 - (e.clientY + window.scrollY) / captureH,
     );
     startTime = performance.now();
   });
 
-  window.addEventListener("resize", () => {
-    const w = window.innerWidth;
-    const h = document.body.offsetHeight;
-    renderer.setSize(w, h);
-    canvas.style.height = `${h}px`;
-    renderer.render(scene, camera);
-  });
+  // window.addEventListener("resize", () => {
+  //   const w = window.innerWidth;
+  //   const h = document.body.offsetHeight;
+  //   renderer.setSize(w, h);
+  //   canvas.style.width = `${w}px`;
+  //   canvas.style.height = `${h}px`;
+  //   material.uniforms.uAspect.value = w / h;
+  //   renderer.render(scene, camera);
+  // });
 }, 1000);
