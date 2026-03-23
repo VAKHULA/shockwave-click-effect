@@ -3,7 +3,7 @@ import * as THREE from "three";
 setTimeout(async () => {
   const pageCanvas = await html2canvas(document.querySelector("body"), {
     useCORS: true,
-    scale: 2,
+    scale: 1,
   });
   const W = window.innerWidth;
   const H = document.body.offsetHeight;
@@ -40,7 +40,7 @@ setTimeout(async () => {
     uniform vec2 uMouse;
     uniform vec2 uResolution;
 
-    const float maxRadius = 0.075;
+    const float maxRadius = 0.05;
 
     // SDF from https://iquilezles.org/articles/distfunctions2d/
     float sdBox(vec2 p, vec2 b) {
@@ -76,13 +76,7 @@ vec2 dir = uMouse - vUv;
   float shading = gD * 8.;
   vec3 colour = vec3(r, g, b);
   colour.rgb += shading;
-  vec3 ocolour =  texture(uTexture, vUv).rgb;
-
-    // if (ocolour.g == colour.g) {
-      // gl_FragColor = vec4(colour, 0.0);
-    // } else {
-      gl_FragColor = vec4(colour, 1.0);
-    // }
+   gl_FragColor = vec4(colour, 1.0);
     }
   `;
 
@@ -114,18 +108,15 @@ vec2 dir = uMouse - vUv;
     renderer.render(scene, camera);
   }
 
-  const captureW = pageCanvas.width / 2;
-  const captureH = pageCanvas.height / 2;
+  const captureW = pageCanvas.width;
+  const captureH = pageCanvas.height;
 
   renderer.setSize(captureW, captureH);
   canvas.style.width = `${captureW}px`;
   canvas.style.height = `${captureH}px`;
 
   material.uniforms.uAspect.value = captureW / captureH;
-  material.uniforms.uResolution.value.set(
-    pageCanvas.width / 2,
-    pageCanvas.height / 2,
-  );
+  material.uniforms.uResolution.value.set(pageCanvas.width, pageCanvas.height);
 
   texture.image = pageCanvas;
   texture.needsUpdate = true;
