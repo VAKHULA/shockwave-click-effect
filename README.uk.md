@@ -2,26 +2,28 @@
 
 # Shockwave
 
-Лендинг, на якому кожен клік пускає сторінкою ударну хвилю: вона викривлює вміст і розшаровує його кольори.
+Ефект кліку, який можна додати на будь-яку сторінку: кожен клік пускає хвилю, що викривлює вміст і розшаровує його кольори.
 
-Чисті HTML, CSS і JavaScript без збирання, на основі [github-pages-starter](https://github.com/VAKHULA/github-pages-starter). Yarn потрібен лише для локального dev-сервера.
+Лендинг у цьому репозиторії лише демо. Це готовий шаблон, і ефект від нього не залежить.
 
-**Превʼю:** https://vakhula.github.io/shockwave/
+Чистий JavaScript і WebGL2 без збирання; єдина бібліотека — [html2canvas](https://html2canvas.hertzen.com/). Проєкт зроблено на основі [github-pages-starter](https://github.com/VAKHULA/github-pages-starter). Yarn потрібен лише для локального dev-сервера.
+
+**Демо:** https://vakhula.github.io/shockwave/
 
 <p align="center">
   <a href="https://vakhula.github.io/shockwave/">
-    <img src="wave.webp" alt="Shockwave: кліки пускають лендингом хвилі, які викривлюють його й розшаровують кольори. Відкрити живу версію" width="100%">
+    <img src="wave.webp" alt="Shockwave: кліки пускають демо-сторінкою хвилі, які викривлюють її й розшаровують кольори. Відкрити живе демо" width="100%">
   </a>
 </p>
 
 ```
-index.html        головна сторінка
+js/shockwave.js   ефект
+index.html        демо-сторінка
 404.html          сторінка «не знайдено»
-css/default.css   тема (Bootstrap 4); інші кольори лежать поруч
-css/custom.css    стилі поверх теми
-js/shockwave.js   хвиля
-js/scripts.js     вікно з відео і кнопка «вгору»
-img/              картинки
+css/default.css   тема демо (Bootstrap 4); інші кольори лежать поруч
+css/custom.css    стилі ефекту й демо
+js/scripts.js     демо: вікно з відео і кнопка «вгору»
+img/              картинки для демо
 wave.webp         зациклена анімація для цього README
 preview.jpg       картинка для превʼю посилань
 package.json      dev-сервер (five-server)
@@ -29,9 +31,52 @@ package.json      dev-сервер (five-server)
 .nojekyll         каже GitHub публікувати файли як є
 ```
 
+## Як додати на свою сторінку
+
+1. Скопіюйте `js/shockwave.js` у свій проєкт і підключіть його разом з html2canvas у `<head>`:
+
+```html
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script type="module" src="js/shockwave.js"></script>
+```
+
+2. Додайте контейнер для хвилі перед самим `</body>`:
+
+```html
+<div id="canvas-wrapper" data-html2canvas-ignore></div>
+```
+
+3. Додайте стилі:
+
+```css
+body {
+  position: relative;
+  margin: 0;
+}
+
+#canvas-wrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#canvas-wrapper canvas {
+  position: absolute;
+}
+```
+
+Варто знати:
+
+- Додайте `data-html2canvas-ignore` усьому, що не має потрапляти у хвилю: наприклад, закріпленим кнопкам і діалогам.
+- Картинкам з інших доменів потрібні CORS-заголовки, інакше всередині кільця їх не буде.
+- html2canvas підтримує не всі властивості CSS, тому деякі стилі всередині кільця можуть виглядати інакше.
+- Без WebGL2 сторінка просто працює без ефекту. Він також вимкнений, якщо в системі увімкнено зменшення руху.
+
 ## Як працює хвиля
 
-1. Коли сторінка завантажилась, [html2canvas](https://html2canvas.hertzen.com/) малює її в текстуру WebGL.
+1. Коли сторінка завантажилась, html2canvas малює її в текстуру WebGL.
 2. Після кліку над цією точкою зʼявляється невеликий canvas.
 3. Протягом секунди шейдер перемальовує кільце хвилі з текстури, зсуваючи червоний, зелений і синій на різну відстань. Поза кільцем canvas прозорий.
 
@@ -61,7 +106,7 @@ yarn dev
 
 Відкриється `http://localhost:5500`, і сторінка перезавантажуватиметься щоразу, коли ви зберігаєте файл.
 
-## Інший колір
+## Інший колір демо
 
 В `index.html` замініть `css/default.css` на іншу тему: `black`, `cyan`, `green`, `indigo`, `orange`, `pink`, `purple`, `red` або `teal`. Те саме зробіть у `404.html`.
 

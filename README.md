@@ -2,26 +2,28 @@
 
 # Shockwave
 
-A landing page where every click sends a shockwave through the page: a ripple that bends the content and splits its colours.
+A click effect you can add to any web page: every click sends out a ripple that bends the content and splits its colours.
 
-Plain HTML, CSS and JavaScript with no build step, based on [github-pages-starter](https://github.com/VAKHULA/github-pages-starter). Yarn is only used for the local dev server.
+The landing page in this repository is only a demo. It is a ready-made template, and the effect does not depend on it.
 
-**Live preview:** https://vakhula.github.io/shockwave/
+Plain JavaScript and WebGL2 with no build step; the only library is [html2canvas](https://html2canvas.hertzen.com/). The project is based on [github-pages-starter](https://github.com/VAKHULA/github-pages-starter). Yarn is only used for the local dev server.
+
+**Live demo:** https://vakhula.github.io/shockwave/
 
 <p align="center">
   <a href="https://vakhula.github.io/shockwave/">
-    <img src="wave.webp" alt="Shockwave: clicks send ripples across a landing page, bending it and splitting its colours. Open the live version" width="100%">
+    <img src="wave.webp" alt="Shockwave: clicks send ripples across a demo page, bending it and splitting its colours. Open the live demo" width="100%">
   </a>
 </p>
 
 ```
-index.html        home page
+js/shockwave.js   the effect
+index.html        demo page
 404.html          "page not found" page
-css/default.css   theme (Bootstrap 4); the other colours are next to it
-css/custom.css    styles on top of the theme
-js/shockwave.js   the wave
-js/scripts.js     video dialog and "scroll to top" button
-img/              images
+css/default.css   demo theme (Bootstrap 4); the other colours are next to it
+css/custom.css    styles for the effect and the demo
+js/scripts.js     demo: video dialog and "scroll to top" button
+img/              demo images
 wave.webp         looped animation for this README
 preview.jpg       picture for link previews
 package.json      dev server (five-server)
@@ -29,9 +31,52 @@ package.json      dev server (five-server)
 .nojekyll         tells GitHub to publish the files as they are
 ```
 
+## Add it to your page
+
+1. Copy `js/shockwave.js` to your project and load it together with html2canvas in `<head>`:
+
+```html
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script type="module" src="js/shockwave.js"></script>
+```
+
+2. Put a container for the wave right before `</body>`:
+
+```html
+<div id="canvas-wrapper" data-html2canvas-ignore></div>
+```
+
+3. Add the styles:
+
+```css
+body {
+  position: relative;
+  margin: 0;
+}
+
+#canvas-wrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#canvas-wrapper canvas {
+  position: absolute;
+}
+```
+
+Good to know:
+
+- Add `data-html2canvas-ignore` to anything that should stay out of the wave, such as fixed buttons and dialogs.
+- Images from other domains need CORS headers, otherwise they are missing inside the ring.
+- html2canvas does not support every CSS property, so some styles may look different inside the ring.
+- Without WebGL2 the page simply works without the effect. It is also off when the system asks for reduced motion.
+
 ## How the wave works
 
-1. When the page has loaded, [html2canvas](https://html2canvas.hertzen.com/) draws it into a WebGL texture.
+1. When the page has loaded, html2canvas draws it into a WebGL texture.
 2. On a click, a small canvas is placed over that point.
 3. For one second a shader redraws the ring of the wave from the texture, shifting red, green and blue by different amounts. Outside the ring the canvas is transparent.
 
@@ -61,7 +106,7 @@ yarn dev
 
 It opens `http://localhost:5500` and reloads the page every time you save a file.
 
-## Change the colour
+## Change the demo colour
 
 In `index.html`, replace `css/default.css` with another theme: `black`, `cyan`, `green`, `indigo`, `orange`, `pink`, `purple`, `red` or `teal`. Do the same in `404.html`.
 
