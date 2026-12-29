@@ -51,7 +51,6 @@ package.json      dev server (five-server)
 ```css
 body {
   position: relative;
-  margin: 0;
 }
 
 #canvas-wrapper {
@@ -76,13 +75,15 @@ Good to know:
 
 ## How the wave works
 
-1. When the page has loaded, html2canvas draws it into a WebGL texture.
-2. On a click, a small canvas is placed over that point.
+1. Right after a click, html2canvas draws the piece of the page around that point into a WebGL texture. Anything typed into a form is there too.
+2. A canvas is placed over the same piece.
 3. For one second a shader redraws the ring of the wave from the texture, shifting red, green and blue by different amounts. Outside the ring the canvas is transparent.
 
 `DURATION`, `RADIUS` and `THICKNESS` are at the top of `js/shockwave.js`.
 
-The texture is a snapshot: it is taken again when the window width changes, but not when the content does. Text typed into a form, for example, is missing inside the ring.
+The snapshot takes 0.1–0.2 seconds on the demo page, so the wave starts that much later than the click; big pages and slow devices take longer.
+
+Selecting text, by dragging or with a double click, does not start a wave.
 
 ## Dev server
 
