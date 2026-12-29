@@ -1,51 +1,24 @@
-$(function () {
-  // init feather icons
-  feather.replace();
+// Scroll to top
+const scrollTop = document.querySelector(".scroll-top");
 
-  // init tooltip & popovers
-  $('[data-toggle="tooltip"]').tooltip();
-  $('[data-toggle="popover"]').popover();
+const toggleScrollTop = () => scrollTop.classList.toggle("active", window.scrollY >= 600);
+window.addEventListener("scroll", toggleScrollTop, { passive: true });
+toggleScrollTop();
 
-  //page scroll
-  $("a.page-scroll").bind("click", function (event) {
-    var $anchor = $(this);
-    $("html, body")
-      .stop()
-      .animate(
-        {
-          scrollTop: $($anchor.attr("href")).offset().top - 50,
-        },
-        1000,
-      );
-    event.preventDefault();
-  });
+scrollTop.addEventListener("click", () => window.scrollTo({ top: 0 }));
 
-  //toggle scroll menu
-  $(window).scroll(function () {
-    var scroll = $(window).scrollTop();
-    // adjust scroll to top
-    if (scroll >= 600) {
-      $(".scroll-top").addClass("active");
-    } else {
-      $(".scroll-top").removeClass("active");
-    }
-    return false;
-  });
+// Watch video: the player loads when the dialog opens and is removed when it closes
+const dialog = document.getElementById("watchModal");
+const player = dialog.querySelector("iframe");
 
-  // scroll top top
-  $(".scroll-top").click(function () {
-    $("html, body").stop().animate(
-      {
-        scrollTop: 0,
-      },
-      1000,
-    );
-  });
-
-  // setTimeout(() => {
-  //   html2canvas(document.querySelector("body")).then((canvas) => {
-  //     canvas.id = "canvas";
-  //     document.body.appendChild(canvas);
-  //   });
-  // }, 1000);
+document.querySelector(".show-video").addEventListener("click", () => {
+  player.src = player.dataset.src;
+  dialog.showModal();
 });
+
+dialog.addEventListener("click", (event) => {
+  // A click on the dialog element itself is a click on the backdrop
+  if (event.target === dialog || event.target.closest(".close")) dialog.close();
+});
+
+dialog.addEventListener("close", () => player.removeAttribute("src"));

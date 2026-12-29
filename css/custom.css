@@ -1,0 +1,58 @@
+/* Everything the page needs on top of the theme (css/default.css). */
+
+/* Links to #sections scroll smoothly and stop 50px above the section. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+[id] {
+  scroll-margin-top: 50px;
+}
+
+/* The wave canvas is positioned in page coordinates, over the whole page. */
+body {
+  position: relative;
+}
+
+#canvas-wrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#canvas-wrapper canvas {
+  position: absolute;
+}
+
+/* Scroll to top: the theme styles it as a <div>, so reset the button look. */
+.scroll-top {
+  padding: 0;
+  border: 0;
+}
+
+/* Watch video */
+.video-dialog {
+  width: calc(100% - 1rem);
+  max-width: 700px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+/* The theme sets display: block on every <dialog>, even a closed one. */
+.video-dialog:not([open]) {
+  display: none;
+}
+
+.video-dialog::backdrop {
+  background: rgba(0, 0, 0, .5);
+}
+
+html:has(.video-dialog[open]) {
+  overflow: hidden;
+}
