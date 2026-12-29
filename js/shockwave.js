@@ -7,6 +7,7 @@ const DURATION = 1; // seconds
 const RADIUS = 260; // how far the wave travels (px)
 const MAX_RADIUS = 0.4; // the same, but as a share of the window width: the limit on narrow screens
 const THICKNESS = 0.2; // half the width of the ring, as a share of the radius
+const FIELDS = ":read-write, [readonly], select"; // where a click is made to type or choose, not to play
 const DRAG = 5; // a mouse that moves further than this (px) while pressed is dragging, not clicking
 
 const vertexShader = `#version 300 es
@@ -83,34 +84,64 @@ function createProgram() {
   return program;
 }
 
-// html2canvas draws a copy of the page. This makes the form fields in it look like the real ones:
-// it does not know which field is in focus and draws a <textarea> as a single line.
-function copyFields(copy) {
-  const getFields = (root) =>
-    [...root.querySelectorAll("input, select, textarea")].filter(
-      (field) => !field.closest("[data-html2canvas-ignore]"),
-    );
-  const originals = getFields(document);
+// html2canvas draws a copy of the page and gets some of it wrong. This remembers the originals
+// while they still match the copy, and returns a function that corrects the copy.
+function prepareFixes() {
+  const find = (root, selector) =>
+    [...root.querySelectorAll(selector)].filter((el) => !el.closest("[data-html2canvas-ignore]"));
+  const fieldSelector = "input, select, textarea";
+  const fields = find(document, fieldSelector);
 
-  getFields(copy).forEach((field, i) => {
-    const original = originals[i];
-    const style = getComputedStyle(original);
-    let target = field;
-    if (field.matches("textarea")) {
-      target = copy.createElement("div");
-      for (const name of style) target.style.setProperty(name, style.getPropertyValue(name));
-      target.style.whiteSpace = "pre-wrap";
-      target.style.overflow = "hidden";
-      target.textContent = original.value || original.placeholder;
-      field.replaceWith(target);
-      target.scrollTop = original.scrollTop;
+  return (copy) => {
+    find(copy, fieldSelector).forEach((field, i) => fixField(field, fields[i]));
+
+    // An <svg> becomes a picture together with its style attribute, where all its styles are.
+    // There the margin pushes the drawing out of the picture, and the opacity and the transform
+    // are applied twice, so move them to a stylesheet. The size is final: do not shrink it again.
+    const { sheet } = copy.head.appendChild(copy.createElement("style"));
+    copy.querySelectorAll("svg:not(svg svg)").forEach((svg, i) => {
+      const { margin, opacity, transform } = copy.defaultView.getComputedStyle(svg);
+      sheet.insertRule(`[data-wave-svg="${i}"] {
+        margin: ${margin} !important;
+        opacity: ${opacity} !important;
+        transform: ${transform} !important;
+        flex: none !important;
+      }`);
+      svg.setAttribute("data-wave-svg", i);
+      for (const name of ["margin", "margin-inline", "margin-block", "opacity", "transform"]) {
+        svg.style.removeProperty(name);
+      }
+    });
+
+    // The background of an inline-flex or inline-block element is drawn over its children,
+    // unless it is positioned
+    for (const el of copy.body.querySelectorAll(":not(svg *):has(> *)")) {
+      const { display, position } = copy.defaultView.getComputedStyle(el);
+      if (display.startsWith("inline-") && position === "static") {
+        Object.assign(el.style, { position: "relative", inset: "auto" });
+      }
     }
-    const { borderColor, boxShadow, backgroundColor } = style;
-    Object.assign(target.style, { transition: "none", borderColor, boxShadow, backgroundColor });
-    if (original.placeholder && !original.value) {
-      target.style.color = getComputedStyle(original, "::placeholder").color;
-    }
-  });
+  };
+}
+
+// The copy does not know which field is in focus, and a <textarea> is drawn as a single line
+function fixField(field, original) {
+  const style = getComputedStyle(original);
+  let target = field;
+  if (field.matches("textarea")) {
+    target = field.ownerDocument.createElement("div");
+    for (const name of style) target.style.setProperty(name, style.getPropertyValue(name));
+    target.style.whiteSpace = "pre-wrap";
+    target.style.overflow = "hidden";
+    target.textContent = original.value || original.placeholder;
+    field.replaceWith(target);
+    target.scrollTop = original.scrollTop;
+  }
+  const { borderColor, boxShadow, backgroundColor } = style;
+  Object.assign(target.style, { transition: "none", borderColor, boxShadow, backgroundColor });
+  if (original.placeholder && !original.value) {
+    target.style.color = getComputedStyle(original, "::placeholder").color;
+  }
 }
 
 function start() {
@@ -164,7 +195,7 @@ function start() {
         windowWidth: document.documentElement.clientWidth,
         scrollX: 0,
         scrollY: 0,
-        onclone: copyFields,
+        onclone: prepareFixes(),
       });
       canvas.width = image.width;
       canvas.height = image.height;
@@ -218,7 +249,20 @@ function start() {
     return selection !== "" && selection !== press.selection;
   }
 
+  // A click into a field, on its <label>, or on a button that moves the focus into a field
+  let focusMoved = false; // since the last press of a mouse button, a finger or a key
+  window.addEventListener("pointerdown", () => (focusMoved = false), true);
+  window.addEventListener("keydown", () => (focusMoved = false), true);
+  window.addEventListener("focusin", () => (focusMoved = true), true);
+
+  function isEnteringField(target) {
+    const field = document.activeElement;
+    if (!field?.matches(FIELDS)) return false;
+    return focusMoved || field.contains(target) || target.closest("label")?.control === field;
+  }
+
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let timer = 0;
 
   window.addEventListener("click", (event) => {
     if (reducedMotion.matches) return;
@@ -231,8 +275,13 @@ function start() {
     } else if (isSelecting(event)) {
       return;
     }
-    const page = document.body.getBoundingClientRect();
-    ripple(clientX - page.left, clientY - page.top);
+    // A <label> moves the focus and sends a second click right after this one: wait for both
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (isEnteringField(event.target)) return;
+      const page = document.body.getBoundingClientRect();
+      ripple(clientX - page.left, clientY - page.top);
+    });
   });
 }
 

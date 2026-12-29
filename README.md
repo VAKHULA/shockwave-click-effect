@@ -83,7 +83,7 @@ Good to know:
 
 The snapshot takes 0.1–0.2 seconds on the demo page, so the wave starts that much later than the click; big pages and slow devices take longer.
 
-Selecting text, by dragging or with a double click, does not start a wave.
+Selecting text, by dragging or with a double click, does not start a wave. Neither does a click that puts the focus into a form field.
 
 ## Dev server
 
