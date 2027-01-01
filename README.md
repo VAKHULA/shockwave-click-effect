@@ -8,10 +8,10 @@ The landing page in this repository is only a demo. It is a ready-made template,
 
 Plain JavaScript and WebGL2 with no build step; the only library is [html2canvas](https://html2canvas.hertzen.com/). The project is based on [github-pages-starter](https://github.com/VAKHULA/github-pages-starter). Yarn is only used for the local dev server.
 
-**Live demo:** https://vakhula.github.io/shockwave/
+**Live demo:** https://vakhula.github.io/shockwave-click-effect/
 
 <p align="center">
-  <a href="https://vakhula.github.io/shockwave/">
+  <a href="https://vakhula.github.io/shockwave-click-effect/">
     <img src="wave.webp" alt="Shockwave: clicks send ripples across a demo page, bending it and splitting its colours. Open the live demo" width="100%">
   </a>
 </p>
@@ -117,4 +117,4 @@ Once: on GitHub, open Settings → Pages → *Deploy from a branch* → `main` �
 
 After that, every push to `main` updates the site in about a minute.
 
-If you rename the repository or add a custom domain, replace `/shockwave/` in `404.html` with `/<repository>/` or `/`.
+If you rename the repository or add a custom domain, replace `/shockwave-click-effect/` in `404.html` with `/<repository>/` or `/`.

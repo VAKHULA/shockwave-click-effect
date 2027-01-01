@@ -8,10 +8,10 @@
 
 Чистий JavaScript і WebGL2 без збирання; єдина бібліотека — [html2canvas](https://html2canvas.hertzen.com/). Проєкт зроблено на основі [github-pages-starter](https://github.com/VAKHULA/github-pages-starter). Yarn потрібен лише для локального dev-сервера.
 
-**Демо:** https://vakhula.github.io/shockwave/
+**Демо:** https://vakhula.github.io/shockwave-click-effect/
 
 <p align="center">
-  <a href="https://vakhula.github.io/shockwave/">
+  <a href="https://vakhula.github.io/shockwave-click-effect/">
     <img src="wave.webp" alt="Shockwave: кліки пускають демо-сторінкою хвилі, які викривлюють її й розшаровують кольори. Відкрити живе демо" width="100%">
   </a>
 </p>
@@ -117,4 +117,4 @@ yarn dev
 
 Далі кожен push у `main` оновлює сайт приблизно за хвилину.
 
-Якщо перейменуєте репозиторій або додасте власний домен, замініть `/shockwave/` у `404.html` на `/<репозиторій>/` або `/`.
+Якщо перейменуєте репозиторій або додасте власний домен, замініть `/shockwave-click-effect/` у `404.html` на `/<репозиторій>/` або `/`.
